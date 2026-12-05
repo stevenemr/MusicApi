@@ -5,7 +5,56 @@ Accept: application/json
 
 ###
 
-GET {{MusicApi_HostAddress}}/weatherforecast/
+# Expects: All artists (Michael Jackson, Taylor Swift)
+GET {{MusicApi_HostAddress}}/artist/
 Accept: application/json
+
+###
+
+# Expects: Michael Jackson
+GET {{MusicApi_HostAddress}}/artist/1
+Accept: application/json
+
+###
+
+# Expects: 404
+GET {{MusicApi_HostAddress}}/artist/3
+Accept: application/json
+
+###
+
+# Adds new artist: Bruno Mars
+POST {{MusicApi_HostAddress}}/artist
+Content-Type: application/json
+
+{
+    "firstname": "Bruno",
+    "lastname": "Mark",
+    "dateOfBirth": "1985-10-08"
+}
+
+###
+
+# Updates artist to Bruno Mars
+POST {{MusicApi_HostAddress}}/artist/3
+Content-Type: application/json
+
+{
+    "id": 3,
+    "firstname": "Bruno",
+    "lastname": "Mars",
+    "dateOfBirth": "1985-10-08"
+}
+
+###
+
+# Check if artist is Bruno Mars
+GET {{MusicApi_HostAddress}}/artist/3
+Accept: application/json
+
+###
+
+# Delete Bruno Mars
+DELETE {{MusicApi_HostAddress}}/artist/3
 
 ###
