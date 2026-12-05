@@ -6,4 +6,6 @@ public class Artist
     public string? Firstname { get; set; }
     public string? Lastname { get; set; }
     public string? DateOfBirth { get; set; }
+
+    public ICollection<Song>? Songs { get; set; }
 }

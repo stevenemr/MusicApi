@@ -1,62 +1,66 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MusicApi.Models;
-using MusicApi.Serivces;
+using MusicApi.Data;
 
 namespace MusicApi.Controllers;
 
 [ApiController]
-[Route("[controller]")] // ArtistController -> artist
+[Route("[controller]")]
 public class ArtistController : ControllerBase
 {
-    public ArtistController()
-    {}
+    private readonly AppDbContext _db; // Private values have a `_` before them
 
-    // GET all action
-    [HttpGet] // Only reacts on HTTP GET
-    public ActionResult<List<Artist>> GetAll() => ArtistService.GetAll();
-
-    // GET by Id action
-    [HttpGet("{id}")] // Only reacts on HTTP GET, with a given id of an artist
-    public ActionResult<Artist> Get(int id)
+    public ArtistController(AppDbContext db)
     {
-        var artist = ArtistService.Get(id);
+        _db = db;
+    }
 
-        if(artist is null) return NotFound(); // Returns a 404, artist does not exist
+    [HttpGet]
+    public async Task<ActionResult<List<Artist>>> GetAll() =>
+        await _db.Artists.ToListAsync();
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Artist>> Get(int id)
+    {
+        var artist = await _db.Artists.FindAsync(id);
+
+        if (artist is null) return NotFound();
 
         return artist;
     }
 
-    // POST action
     [HttpPost]
-    public IActionResult Create(Artist artist)
+    public async Task<IActionResult> Create(Artist artist)
     {
-        ArtistService.Add(artist);
+        _db.Artists.Add(artist);
+        await _db.SaveChangesAsync();
+
         return CreatedAtAction(nameof(Get), new { id = artist.Id }, artist);
     }
 
-    // PUT action
-    [HttpPost("{id}")]
-    public IActionResult Update(int id, Artist artist)
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, Artist artist)
     {
         if (id != artist.Id) return BadRequest();
 
-        var existingArtist = ArtistService.Get(id);
-        if(existingArtist is null) return NotFound();
+        var existing = await _db.Artists.FindAsync(id);
+        if (existing is null) return NotFound();
 
-        ArtistService.Update(artist);
+        _db.Entry(existing).CurrentValues.SetValues(artist);
+        await _db.SaveChangesAsync();
 
         return NoContent();
     }
 
-    // DELETE action
     [HttpDelete("{id}")]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var artist = ArtistService.Get(id);
-
+        var artist = await _db.Artists.FindAsync(id);
         if (artist is null) return NotFound();
 
-        ArtistService.Delete(id);
+        _db.Artists.Remove(artist);
+        await _db.SaveChangesAsync();
 
         return NoContent();
     }
